@@ -5,7 +5,10 @@ On the Mac: ssh -f -N -L 8899:127.0.0.1:8899 papayuh@100.84.167.117
 Then start the shim with OPENCODE_FREE_PROXY=http://127.0.0.1:8899
 """
 import socket
+import sys
 import threading
+
+PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8899
 
 
 def pipe(a, b):
@@ -51,9 +54,9 @@ def handle(c):
 
 s = socket.socket()
 s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-s.bind(("127.0.0.1", 8899))
+s.bind(("127.0.0.1", PORT))
 s.listen(64)
-print("teon CONNECT proxy up on 8899", flush=True)
+print(f"teon CONNECT proxy up on {PORT}", flush=True)
 while True:
     c, _ = s.accept()
     threading.Thread(target=handle, args=(c,), daemon=True).start()
