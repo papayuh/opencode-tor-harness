@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Minimal HTTP CONNECT proxy for the opencode-free rotation hop.
-Run on teon-ask: python3 teon-proxy.py  (listens 127.0.0.1:8899)
-On the Mac: ssh -f -N -L 8899:127.0.0.1:8899 papayuh@100.84.167.117
+Run on your second machine: python3 teon-proxy.py [port]
+Tunnel from the main machine: ssh -f -N -L 8899:127.0.0.1:<port> user@second-machine
 Then start the shim with OPENCODE_FREE_PROXY=http://127.0.0.1:8899
 """
 import socket

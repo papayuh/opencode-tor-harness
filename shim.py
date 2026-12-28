@@ -20,9 +20,10 @@ PORT = 8787
 PRIMARY = "deepseek-v4.1-flash-free"
 LOCAL_URL = "http://127.0.0.1:8080/v1/chat/completions"
 LOCAL_MODEL = "qwen4-unbound"
-# Optional exit-IP rotation hop (e.g. http://127.0.0.1:8899 -> ssh -L to teon-ask CONNECT proxy).
-# When set, failed free models are retried through it before falling through.
-PROXY_URL = os.environ.get("OPENCODE_FREE_PROXY", "")
+# Optional exit-IP rotation hops: comma-separated list of HTTP/SOCKS proxies
+# (e.g. "http://127.0.0.1:8899,socks5h://127.0.0.1:9050"). Failed free models
+# are retried through each hop before falling through.
+HOPS = [h for h in os.environ.get("OPENCODE_FREE_PROXY", "").split(",") if h.strip()]
 FALLBACKS = ["mimo-v2.6-flash-free", "nemotron-3.5-lightning-free"]
 ENV = {
     **os.environ,
@@ -118,8 +119,8 @@ class Handler(BaseHTTPRequestHandler):
             if cand == "__force_local__":
                 break
             attempts.append((cand, None))
-            if PROXY_URL:
-                attempts.append((cand, PROXY_URL))
+            for hop in HOPS:
+                attempts.append((cand, hop))
         for cand, proxy in attempts:
             try:
                 rc, t, u = run_opencode(cand, prompt, proxy=proxy)
